@@ -14,7 +14,7 @@ h1{font:400 2.3rem/1.15 Georgia,serif;color:var(--acc);margin:.6rem 0}
 .lot{background:var(--card);border:1px solid var(--acc);border-radius:8rem 8rem .8rem .8rem;padding:2.5rem 1.2rem 1rem;margin:1rem 0}
 input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border-radius:.6rem;border:1px solid #6d7ca8;background:var(--card);color:var(--ink)}
 button{background:var(--red);border-color:var(--acc);cursor:pointer}
-p.wens{white-space:pre-wrap}
+ul{text-align:left;overflow-wrap:anywhere}li{margin:.3rem 0}li::marker{content:"★ ";color:var(--acc)}
 </style>
 </head>
 <body>
@@ -94,10 +94,15 @@ async function show() {
   const card = el('div', '', app, 'lot');
   el('p', 'Jij hebt getrokken:', card);
   el('h1', d.ander, card);
-  el('p', d.anderwens || 'Nog geen verlanglijstje. Kijk later nog eens.', card, 'wens');
+  const wensen = d.anderwens.split('\n').map(x => x.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
+  if (wensen.length) {
+    const ul = el('ul', '', card);
+    wensen.forEach(w => el('li', w, ul));
+  } else el('p', 'Nog geen verlanglijstje. Kijk later nog eens.', card);
   el('p', 'Jouw verlanglijstje');
   const own = el('textarea');
   own.rows = 6;
+  own.placeholder = 'Elke wens op een nieuwe regel';
   own.value = d.wens;
   const save = el('button', 'Bewaar lijstje');
   own.oninput = () => save.textContent = 'Bewaar lijstje';

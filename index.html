@@ -75,7 +75,8 @@ function setup() {
         const tekst = 'Hoi ' + n + '! 🎄 We trekken kerstlootjes.\n\n' +
           '1. Open jouw eigen link en kijk wie je hebt.\n' +
           '2. Typ je wensen (één per regel) en tik op Bewaar lijstje.\n' +
-          '3. Kom later terug voor het lijstje van de ander.\n\n' +
+          '3. Kom later terug voor het lijstje van de ander.\n' +
+          '4. Schrijf een gedicht, een gebed of een leuke anekdote over degene die je hebt getrokken.\n\n' +
           'Deel de link niet, houd het geheim!\n' + url;
         const b = el('button', 'Kopieer appje voor ' + n, out);
         b.onclick = async () => {
@@ -99,6 +100,7 @@ async function show() {
   const card = el('div', '', app, 'lot');
   el('p', 'Jij hebt getrokken:', card);
   el('h1', d.ander, card);
+  el('p', 'Jouw kerstopdracht: schrijf een gedicht, een gebed of een leuke anekdote over ' + d.ander + '.', card);
   const wensen = d.anderwens.split('\n').map(x => x.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
   if (wensen.length) {
     const ul = el('ul', '', card);

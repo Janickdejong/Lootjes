@@ -72,10 +72,15 @@ function setup() {
       el('p', 'Stuur iedereen alleen de eigen link. Bewaar ze nu, ze komen niet terug.', out);
       rows.forEach(({ n, t }) => {
         const url = location.href.split('#')[0] + '#' + t;
-        const b = el('button', 'Kopieer link voor ' + n, out);
+        const tekst = 'Hoi ' + n + '! 🎄 We trekken kerstlootjes.\n\n' +
+          '1. Open jouw eigen link en kijk wie je hebt.\n' +
+          '2. Typ je wensen (één per regel) en tik op Bewaar lijstje.\n' +
+          '3. Kom later terug voor het lijstje van de ander.\n\n' +
+          'Deel de link niet, houd het geheim!\n' + url;
+        const b = el('button', 'Kopieer appje voor ' + n, out);
         b.onclick = async () => {
-          try { await navigator.clipboard.writeText(url); b.textContent = 'Gekopieerd voor ' + n; }
-          catch { el('input', '', out).value = url; }
+          try { await navigator.clipboard.writeText(tekst); b.textContent = 'Gekopieerd voor ' + n; }
+          catch { el('textarea', '', out).value = tekst; }
         };
       });
     } catch {

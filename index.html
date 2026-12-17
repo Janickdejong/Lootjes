@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lootjes trekken</title>
+<style>
+:root{color-scheme:light dark;--bg:#e8f0ec;--card:#fff;--ink:#17352c;--acc:#b3263e}
+@media (prefers-color-scheme:dark){:root{--bg:#10231d;--card:#183229;--ink:#eef5f1;--acc:#ff8595}}
+body{margin:0 auto;max-width:30rem;padding:1.5rem 1rem;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+h1{font:700 2.2rem/1.1 Georgia,serif}
+.lot{background:var(--card);border:2px dashed var(--acc);border-radius:.6rem;padding:1rem;margin:0 0 1rem}
+input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin:.25rem 0;border-radius:.4rem;border:1px solid var(--ink);background:var(--card);color:var(--ink)}
+button{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700;cursor:pointer}
+p.wens{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById('app');
+
+function el(tag, text, parent = app, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+}
+// Vul hier je eigen gegevens in
+const URL_SB = 'https://giowphqlfkymtgtcuoxw.supabase.co';
+const KEY = 'sb_publishable_EmhnqUX1iM3RVswWC_M27g_s0ZWsS_j';
+
+async function rpc(fn, body) {
+  const r = await fetch(URL_SB + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { apikey: KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error(r.status);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+function setup() {
+  el('h1', 'Lootjes trekken');
+  el('p', 'Zet elke naam op een eigen regel. Minimaal 3.');
+  const names = el('textarea');
+  names.rows = 8;
+  const go = el('button', 'Lootjes trekken');
+  const out = el('div');
+  go.onclick = async () => {
+    out.textContent = '';
+    const namen = names.value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (namen.length < 3) { el('p', 'Vul minstens 3 namen in.', out); return; }
+    go.disabled = true;
+    try {
+      const rows = await rpc('maak', { namen });
+      el('p', 'Stuur iedereen alleen de eigen link. Bewaar ze nu, ze komen niet terug.', out);
+      rows.forEach(({ n, t }) => {
+        const url = location.href.split('#')[0] + '#' + t;
+        const b = el('button', 'Kopieer link voor ' + n, out);
+        b.onclick = async () => {
+          try { await navigator.clipboard.writeText(url); b.textContent = 'Gekopieerd voor ' + n; }
+          catch { el('input', '', out).value = url; }
+        };
+      });
+    } catch {
+      el('p', 'Lukt niet. Controleer de URL, de key en het script.', out);
+      go.disabled = false;
+    }
+  };
+}
+
+async function show() {
+  const p = location.hash.slice(1);
+  let d;
+  try { d = await rpc('bekijk', { p }); } catch {}
+  if (!d) { el('p', 'Lootje niet gevonden. Controleer je link.'); return; }
+  el('h1', 'Hoi ' + d.naam);
+  const card = el('div', '', app, 'lot');
+  el('p', 'Jij hebt getrokken:', card);
+  el('h1', d.ander, card);
+  el('p', d.anderwens || 'Nog geen verlanglijstje. Kijk later nog eens.', card, 'wens');
+  el('p', 'Jouw verlanglijstje');
+  const own = el('textarea');
+  own.rows = 6;
+  own.value = d.wens;
+  const save = el('button', 'Bewaar lijstje');
+  own.oninput = () => save.textContent = 'Bewaar lijstje';
+  save.onclick = async () => {
+    try { await rpc('bewaar', { p, w: own.value }); save.textContent = 'Bewaard'; }
+    catch { save.textContent = 'Niet bewaard, probeer opnieuw'; }
+  };
+}
+
+location.hash ? show() : setup();
+addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>

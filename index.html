@@ -3,19 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lootjes trekken</title>
+<title>Kerstlootjes</title>
 <style>
-:root{color-scheme:light dark;--bg:#e8f0ec;--card:#fff;--ink:#17352c;--acc:#b3263e}
-@media (prefers-color-scheme:dark){:root{--bg:#10231d;--card:#183229;--ink:#eef5f1;--acc:#ff8595}}
-body{margin:0 auto;max-width:30rem;padding:1.5rem 1rem;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
-h1{font:700 2.2rem/1.1 Georgia,serif}
-.lot{background:var(--card);border:2px dashed var(--acc);border-radius:.6rem;padding:1rem;margin:0 0 1rem}
-input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin:.25rem 0;border-radius:.4rem;border:1px solid var(--ink);background:var(--card);color:var(--ink)}
-button{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700;cursor:pointer}
+:root{color-scheme:dark;--bg:#0f1c3a;--card:#1a2b52;--ink:#f6efdc;--acc:#e8bc5a;--red:#8f1d2c}
+body{margin:0 auto;max-width:30rem;padding:1.5rem 1rem 3rem;background:var(--bg);color:var(--ink);font:1.05rem/1.55 Georgia,serif;text-align:center}
+header svg{width:100%;height:auto}
+blockquote{margin:.5rem 0 1.5rem;font-style:italic;color:var(--acc)}
+cite{display:block;font-size:.85rem;font-style:normal;color:var(--ink)}
+h1{font:400 2.3rem/1.15 Georgia,serif;color:var(--acc);margin:.6rem 0}
+.lot{background:var(--card);border:1px solid var(--acc);border-radius:8rem 8rem .8rem .8rem;padding:2.5rem 1.2rem 1rem;margin:1rem 0}
+input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.7rem;margin:.3rem 0;border-radius:.6rem;border:1px solid #6d7ca8;background:var(--card);color:var(--ink)}
+button{background:var(--red);border-color:var(--acc);cursor:pointer}
 p.wens{white-space:pre-wrap}
 </style>
 </head>
 <body>
+<header>
+<svg viewBox="0 0 300 170" aria-hidden="true">
+<g fill="#f6efdc"><circle cx="30" cy="30" r="1.5"/><circle cx="72" cy="64" r="1"/><circle cx="108" cy="22" r="1.2"/><circle cx="215" cy="40" r="1"/><circle cx="262" cy="20" r="1.5"/><circle cx="278" cy="82" r="1"/></g>
+<path fill="#e8bc5a" d="M150 4l5 27 25 7-25 7-5 45-5-45-25-7 25-7z"/>
+<path fill="none" stroke="#e8bc5a" stroke-width="3" stroke-linejoin="round" d="M96 126l54-32 54 32M108 120v42M192 120v42"/>
+<path fill="#e8bc5a" d="M135 140h30l-6 14h-18zM139 153l-5 9h4l5-9zM161 153l5 9h-4l-5-9z"/>
+<circle cx="150" cy="135" r="6" fill="#f6efdc"/>
+<path fill="#1a2b52" d="M0 170q70-22 150-8t150-6v14z"/>
+</svg>
+<blockquote>Geven maakt gelukkiger dan ontvangen.<cite>Handelingen 20:35 (NBV21)</cite></blockquote>
+</header>
 <main id="app"></main>
 <script>
 const app = document.getElementById('app');
@@ -43,11 +56,11 @@ async function rpc(fn, body) {
 }
 
 function setup() {
-  el('h1', 'Lootjes trekken');
+  el('h1', 'Kerstlootjes');
   el('p', 'Zet elke naam op een eigen regel. Minimaal 3.');
   const names = el('textarea');
   names.rows = 8;
-  const go = el('button', 'Lootjes trekken');
+  const go = el('button', 'Kerstlootjes');
   const out = el('div');
   go.onclick = async () => {
     out.textContent = '';
@@ -77,7 +90,7 @@ async function show() {
   let d;
   try { d = await rpc('bekijk', { p }); } catch {}
   if (!d) { el('p', 'Lootje niet gevonden. Controleer je link.'); return; }
-  el('h1', 'Hoi ' + d.naam);
+  el('h1', 'Vrede zij met je, ' + d.naam);
   const card = el('div', '', app, 'lot');
   el('p', 'Jij hebt getrokken:', card);
   el('h1', d.ander, card);
